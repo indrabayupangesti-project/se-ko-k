@@ -1,0 +1,1079 @@
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>SE.KO.K</title>
+<meta name="application-name" content="SE.KO.K">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="Aplikasi manajemen penyewaan koper SE.KO.K">
+<link rel="manifest" href="./manifest.json">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 0 80px;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #172033;
+}
+
+.header {
+  background: #173b63;
+  color: white;
+  padding: 25px 20px;
+  border-radius: 0 0 20px 20px;
+}
+
+.header h2 { margin: 8px 0; }
+.header small { color: #cbdcf0; }
+
+.container { padding: 20px; }
+
+.section-title {
+  font-size: 18px;
+  margin: 5px 0 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.card {
+  background: white;
+  padding: 17px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #1720330b;
+  margin-bottom: 12px;
+}
+
+.card small { color: #64748b; }
+
+.card h2 {
+  margin: 10px 0 0;
+  color: #173b63;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 14px;
+}
+
+.primary {
+  width: 100%;
+  background: #173b63;
+  color: white;
+  font-weight: bold;
+}
+
+.secondary {
+  background: #e8eef5;
+  color: #173b63;
+}
+
+.danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  font-size: 14px;
+  background: white;
+}
+
+label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.koper-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.koper-item h3 {
+  margin: 0 0 7px;
+  font-size: 16px;
+}
+
+.koper-item p {
+  margin: 4px 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 11px;
+}
+
+.empty {
+  text-align: center;
+  padding: 25px 10px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 4px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.bottom button {
+  background: transparent;
+  color: #64748b;
+  padding: 5px;
+  font-size: 11px;
+}
+
+.bottom button b {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+
+.bottom button.selected { color: #173b63; }
+
+.form-card { margin-top: 15px; }
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <small>APLIKASI MANAJEMEN</small>
+  <h2>SEKOK 🧳</h2>
+  <div>Sewa Koper Kediri.</div>
+</div>
+
+<div class="container">
+
+  <div id="dashboard" class="page active">
+    <h3 class="section-title">Ringkasan Bisnis</h3>
+
+    <div class="stats">
+      <div class="card">
+        <div>🧳</div>
+        <small>Total Koper</small>
+        <h2 id="totalKoper">0</h2>
+      </div>
+      
+
+      <div class="card">
+        <div>📦</div>
+        <small>Sedang Disewa</small>
+        <h2 id="koperDisewa">0</h2>
+      </div>
+
+      <div class="card">
+        <div>📅</div>
+        <small>Booking Aktif</small>
+        <h2 id="bookingAktif">0</h2>
+      </div>
+
+      <div class="card">
+        <div>💰</div>
+        <small>Pendapatan</small>
+        <h2 id="pendapatan">Rp0</h2>
+      </div>
+    </div>
+
+    <h3 class="section-title" style="margin-top:25px">
+      Aktivitas Terbaru
+    </h3>
+
+    <div class="card empty">
+      Belum ada aktivitas penyewaan.
+    </div>
+
+    <button class="primary" onclick="showPage('koper')">
+      + Kelola Inventaris Koper
+    </button>
+  </div>
+
+  <div id="koper" class="page">
+    <h3 class="section-title">Inventaris Koper</h3>
+
+    <button class="primary" onclick="showForm()">
+      + Tambah Koper
+    </button>
+
+    <div id="formKoper" class="card form-card" style="display:none">
+      <h3>Data Koper Baru</h3>
+
+      <form id="koperForm">
+        <label>Kode Koper</label>
+        <input id="kode" placeholder="Contoh: KPR-001" required>
+
+        <label>Merek Koper</label>
+        <input id="merek" placeholder="Contoh: Polo" required>
+
+        <label>Ukuran</label>
+        <select id="ukuran" required>
+          <option value="">Pilih ukuran</option>
+          <option value="20 inch">20 inch</option>
+          <option value="24 inch">24 inch</option>
+          <option value="28 inch">28 inch</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+
+     <label>Tarif Sewa Berdasarkan Durasi</label>
+
+<label>1 Hari (Rp)</label>
+<input id="tarif1" type="number" min="1" placeholder="15000" required>
+
+<label>2 Hari (Rp)</label>
+<input id="tarif2" type="number" min="1" placeholder="25000" required>
+
+<label>3 Hari (Rp)</label>
+<input id="tarif3" type="number" min="1" placeholder="40000" required>
+
+<label>4 Hari (Rp)</label>
+<input id="tarif4" type="number" min="1"
+placeholder="Isi jika tersedia">
+
+<label>5 Hari (Rp)</label>
+<input id="tarif5" type="number" min="1"
+placeholder="Isi jika tersedia">
+
+<label>6 Hari (Rp)</label>
+<input id="tarif6" type="number" min="1"
+placeholder="Isi jika tersedia">
+<label>7 Hari (Rp)</label>
+<input id="tarif7" type="number" min="1" placeholder="85000" required>
+        <button class="primary" type="submit">
+          Simpan Koper
+        </button>
+
+        <button class="secondary" type="button"
+          style="width:100%;margin-top:8px"
+          onclick="hideForm()">
+          Batal
+        </button>
+      </form>
+    </div>
+
+    <h3 class="section-title" style="margin-top:25px">
+      Daftar Koper
+    </h3>
+
+    <div id="daftarKoper"></div>
+  </div>
+
+
+<div id="pelanggan" class="page">
+  <h3 class="section-title">Data Pelanggan</h3>
+
+  <button class="primary" onclick="showFormPelanggan()">
+    + Tambah Pelanggan
+  </button>
+
+  <div id="formPelanggan" class="card form-card"
+       style="display:none">
+
+    <h3>Pelanggan Baru</h3>
+
+    <form id="pelangganForm">
+
+      <label>Nama Pelanggan</label>
+      <input id="namaPelanggan"
+        placeholder="Nama lengkap" required>
+
+      <label>Nomor WhatsApp</label>
+      <input id="waPelanggan"
+  type="tel"
+  inputmode="numeric"
+  placeholder="08xxxxxxxxxx"
+  required>
+
+      <label>Alamat</label>
+      <input id="alamatPelanggan"
+        placeholder="Alamat pelanggan" required>
+
+      <button class="primary" type="submit">
+        Simpan Pelanggan
+      </button>
+
+      <button class="secondary" type="button"
+        style="width:100%;margin-top:8px"
+        onclick="hideFormPelanggan()">
+        Batal
+      </button>
+
+    </form>
+  </div>
+
+  <h3 class="section-title" style="margin-top:25px">
+    Daftar Pelanggan
+  </h3>
+
+  <div id="daftarPelanggan"></div>
+</div>
+
+ 
+<div id="sewa" class="page">
+  <h3 class="section-title">Transaksi Penyewaan</h3>
+
+  <div class="card">
+    <form id="sewaForm">
+
+      <label>Pilih Pelanggan</label>
+      <select id="pilihPelanggan" required>
+        <option value="">Pilih pelanggan</option>
+      </select>
+
+      <label>Pilih Koper</label>
+      <select id="pilihKoper" required>
+        <option value="">Pilih koper</option>
+      </select>
+
+      <label>Tanggal Pengambilan</label>
+      <input type="date" id="tanggalMulai" required>
+
+      <label>Tanggal Pengembalian</label>
+      <input type="date" id="tanggalSelesai" required>
+
+      <label>Durasi Sewa</label>
+      <input id="durasiSewa" readonly
+        placeholder="Otomatis dihitung">
+
+      <label>Total Biaya Sewa</label>
+      <input id="totalSewa" readonly
+        placeholder="Rp0">
+
+      <label>Uang Muka / DP (Rp)</label>
+      <input type="number" id="dpSewa"
+  min="0"
+  inputmode="numeric"
+  value="0"
+  required>
+
+      <label>Sisa Pembayaran</label>
+      <input id="sisaSewa" readonly
+        placeholder="Rp0">
+
+      <button class="primary" type="submit">
+        Simpan Penyewaan
+      </button>
+
+    </form>
+  </div>
+
+  <h3 class="section-title">Daftar Penyewaan</h3>
+  <div id="daftarSewa"></div>
+</div>
+
+
+<div id="pengaturan" class="page">
+  <h2>Pengaturan</h2>
+
+  <div class="card">
+    <h3>Denda Keterlambatan</h3>
+
+    <label>Koper 20 inch (Rp/hari)</label>
+    <input id="denda20" type="number"
+      min="1" value="25000">
+
+    <label>Koper 24 inch (Rp/hari)</label>
+    <input id="denda24" type="number"
+      min="1" value="30000">
+
+    <label>Koper 28 inch (Rp/hari)</label>
+    <input id="denda28" type="number"
+      min="1" value="35000">
+
+    <label>Koper Lainnya (Rp/hari)</label>
+    <input id="dendaLainnya" type="number"
+      min="1" placeholder="Tentukan sendiri">
+
+    <button class="primary"
+      onclick="simpanPengaturan()">
+      Simpan Pengaturan
+    </button>
+  </div>
+</div>
+
+
+<div class="bottom">
+  <button id="nav-dashboard" class="selected"
+    onclick="showPage('dashboard')">
+    <b>⌂</b>Beranda
+  </button>
+
+  <button id="nav-koper" onclick="showPage('koper')">
+    <b>🧳</b>Koper
+  </button>
+
+  <button id="nav-pelanggan" onclick="showPage('pelanggan')">
+    <b>👤</b>Pelanggan
+  </button>
+
+  <button id="nav-sewa" onclick="showPage('sewa')">
+  <b>📋</b>Sewa
+</button>
+  <button id="nav-pengaturan"
+  onclick="showPage('pengaturan')">
+  <b>⚙️</b>Pengaturan
+</button>
+</div>
+
+<script>
+let daftar = JSON.parse(
+  localStorage.getItem("dataKoper") || "[]"
+);
+
+function simpanData() {
+  localStorage.setItem("dataKoper", JSON.stringify(daftar));
+}
+
+
+let pengaturan = JSON.parse(
+  localStorage.getItem("pengaturanRental")
+) || {
+  denda20: 25000,
+  denda24: 30000,
+  denda28: 35000,
+  dendaLainnya: 0
+};
+
+
+
+
+
+function simpanPengaturan() {
+  const denda20 = Number(document.getElementById("denda20").value);
+  const denda24 = Number(document.getElementById("denda24").value);
+  const denda28 = Number(document.getElementById("denda28").value);
+  const nilaiLainnya = document.getElementById("dendaLainnya").value;
+
+  if (
+    !Number.isInteger(denda20) || denda20 <= 0 ||
+    !Number.isInteger(denda24) || denda24 <= 0 ||
+    !Number.isInteger(denda28) || denda28 <= 0
+  ) {
+    alert("Denda koper 20, 24, dan 28 inch wajib berupa angka bulat lebih dari nol.");
+    return;
+  }
+
+  if (
+    nilaiLainnya !== "" &&
+    (!Number.isInteger(Number(nilaiLainnya)) || Number(nilaiLainnya) <= 0)
+  ) {
+    alert("Denda ukuran Lainnya harus berupa angka bulat lebih dari nol.");
+    return;
+  }
+
+  pengaturan.denda20 = denda20;
+  pengaturan.denda24 = denda24;
+  pengaturan.denda28 = denda28;
+  pengaturan.dendaLainnya =
+    nilaiLainnya === "" ? 0 : Number(nilaiLainnya);
+
+  localStorage.setItem(
+    "pengaturanRental",
+    JSON.stringify(pengaturan)
+  );
+
+  alert("Pengaturan denda berhasil disimpan!");
+}
+
+
+
+
+
+
+function showPage(nama) {
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.remove("active");
+  });
+
+  document.getElementById(nama).classList.add("active");
+
+  document.querySelectorAll(".bottom button").forEach(b => {
+    b.classList.remove("selected");
+  });
+
+  const tombolNav = document.getElementById("nav-" + nama);
+
+  if (tombolNav) {
+    tombolNav.classList.add("selected");
+  }
+
+  renderKoper();
+  renderSewa();
+
+  
+if (nama === "pengaturan") {
+  document.getElementById("denda20").value =
+    pengaturan.denda20;
+
+  document.getElementById("denda24").value =
+    pengaturan.denda24;
+
+  document.getElementById("denda28").value =
+    pengaturan.denda28;
+
+  document.getElementById("dendaLainnya").value =
+    pengaturan.dendaLainnya || "";
+}
+
+}
+
+
+function showForm() {
+  document.getElementById("formKoper").style.display = "block";
+}
+
+function hideForm() {
+  document.getElementById("formKoper").style.display = "none";
+  document.getElementById("koperForm").reset();
+}
+
+document.getElementById("koperForm").addEventListener(
+  "submit", function(e) {
+    e.preventDefault();
+
+    const kode = document.getElementById("kode").value.trim();
+    const merek = document.getElementById("merek").value.trim();
+    const ukuran = document.getElementById("ukuran").value;
+    const tarif = {
+  1: Number(document.getElementById("tarif1").value),
+  2: Number(document.getElementById("tarif2").value),
+  3: Number(document.getElementById("tarif3").value),
+  4: Number(document.getElementById("tarif4").value),
+  5: Number(document.getElementById("tarif5").value),
+  6: Number(document.getElementById("tarif6").value),
+  7: Number(document.getElementById("tarif7").value)
+};
+
+    if (daftar.some(k => k.kode.toLowerCase() === kode.toLowerCase())) {
+      alert("Kode koper sudah digunakan!");
+      return;
+    }
+
+    if (tarif[1] <= 0 || tarif[2] <= 0 || tarif[3] <= 0 || tarif[7] <= 0) {
+  alert("Tarif 1, 2, 3, dan 7 hari wajib diisi.");
+  return;
+}
+
+for (let hari = 4; hari <= 6; hari++) {
+  if (tarif[hari] < 0) {
+    alert("Tarif tidak boleh bernilai negatif.");
+    return;
+  }
+}
+    
+
+    daftar.push({
+  id: Date.now(),
+  kode,
+  merek,
+  ukuran,
+  tarif
+});
+
+    simpanData();
+    this.reset();
+    hideForm();
+    renderKoper();
+
+    alert("Data koper berhasil disimpan!");
+  }
+);
+
+function hapusKoper(id) {
+  if (!confirm("Yakin ingin menghapus data koper ini?")) return;
+
+  daftar = daftar.filter(k => k.id !== id);
+  simpanData();
+  renderKoper();
+}
+
+function renderKoper() {
+  document.getElementById("totalKoper").textContent = daftar.length;
+
+  const tempat = document.getElementById("daftarKoper");
+
+  if (daftar.length === 0) {
+    tempat.innerHTML =
+      '<div class="card empty">Belum ada data koper.</div>';
+    return;
+  }
+
+  tempat.innerHTML = daftar.map(k => `
+    <div class="card koper-item">
+      <div>
+        <h3>${escapeHTML(k.kode)}</h3>
+        <p>${escapeHTML(k.merek)} • ${escapeHTML(k.ukuran)}</p>
+        <p>Tarif sewa:</p>
+<p>1 hari: Rp${(k.tarif?.[1] ?? k.harga ?? 0).toLocaleString("id-ID")}</p>
+<p>2 hari: Rp${(k.tarif?.[2] ?? 0).toLocaleString("id-ID")}</p>
+<p>3 hari: Rp${(k.tarif?.[3] ?? 0).toLocaleString("id-ID")}</p>
+<p>4 hari: Rp${(k.tarif?.[4] || 0).toLocaleString("id-ID")}</p>
+<p>5 hari: Rp${(k.tarif?.[5] || 0).toLocaleString("id-ID")}</p>
+<p>6 hari: Rp${(k.tarif?.[6] || 0).toLocaleString("id-ID")}</p>
+<p>7 hari: Rp${(k.tarif?.[7] ?? 0).toLocaleString("id-ID")}</p>
+        <span class="status">Tersedia</span>
+      </div>
+
+      <button class="danger"
+        onclick="hapusKoper(${k.id})">
+        Hapus
+      </button>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(teks) {
+  return String(teks).replace(/[&<>"']/g, karakter => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[karakter]);
+}
+
+
+renderKoper();
+
+// DATA PELANGGAN
+let pelanggan = JSON.parse(
+  localStorage.getItem("dataPelanggan") || "[]"
+);
+
+function simpanPelanggan() {
+  localStorage.setItem(
+    "dataPelanggan",
+    JSON.stringify(pelanggan)
+  );
+}
+
+function showFormPelanggan() {
+  document.getElementById("formPelanggan")
+    .style.display = "block";
+}
+
+function hideFormPelanggan() {
+  document.getElementById("formPelanggan")
+    .style.display = "none";
+
+  document.getElementById("pelangganForm").reset();
+}
+
+document.getElementById("pelangganForm")
+.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const nama = document.getElementById("namaPelanggan")
+    .value.trim();
+
+  const wa = document.getElementById("waPelanggan")
+    .value.trim();
+
+  const alamat = document.getElementById("alamatPelanggan")
+    .value.trim();
+
+  pelanggan.push({
+    id: Date.now(),
+    nama,
+    wa,
+    alamat
+  });
+
+  simpanPelanggan();
+  this.reset();
+  hideFormPelanggan();
+  renderPelanggan();
+
+  alert("Pelanggan berhasil disimpan!");
+});
+
+function hapusPelanggan(id) {
+  if (!confirm("Hapus data pelanggan ini?")) return;
+
+  pelanggan = pelanggan.filter(p => p.id !== id);
+
+  simpanPelanggan();
+  renderPelanggan();
+}
+
+function renderPelanggan() {
+  const tempat = document.getElementById("daftarPelanggan");
+
+  if (pelanggan.length === 0) {
+    tempat.innerHTML =
+      '<div class="card empty">Belum ada pelanggan.</div>';
+    return;
+  }
+
+  tempat.innerHTML = pelanggan.map(p => `
+    <div class="card">
+      <h3>${escapeHTML(p.nama)}</h3>
+      <p>WhatsApp: ${escapeHTML(p.wa)}</p>
+      <p>Alamat: ${escapeHTML(p.alamat)}</p>
+
+      <button class="danger"
+        onclick="hapusPelanggan(${p.id})">
+        Hapus
+      </button>
+    </div>
+  `).join("");
+}
+
+renderPelanggan();
+
+// DATA TRANSAKSI PENYEWAAN
+let transaksi = JSON.parse(
+  localStorage.getItem("dataSewa") || "[]"
+);
+
+function simpanTransaksi() {
+  localStorage.setItem("dataSewa", JSON.stringify(transaksi));
+}
+
+function kembalikanKoper(id) {
+  const t = transaksi.find(x => x.id === id);
+
+  if (!t || t.tanggalKembali) {
+    alert("Transaksi tidak ditemukan atau koper sudah dikembalikan.");
+    return;
+  }
+
+  const inputTanggal = document.getElementById(
+    "tanggalKembali-" + id
+  );
+
+  const tanggalKembali = inputTanggal.value;
+
+  if (!tanggalKembali) {
+    alert("Pilih tanggal pengembalian terlebih dahulu.");
+    return;
+  }
+
+  if (angkaTanggal(tanggalKembali) < angkaTanggal(t.mulai)) {
+    alert("Tanggal pengembalian tidak boleh sebelum tanggal sewa.");
+    return;
+  }
+
+  const terlambat = Math.max(
+    0,
+    angkaTanggal(tanggalKembali) - angkaTanggal(t.selesai)
+  );
+
+  const koper = daftar.find(k => String(k.id) === String(t.koperId));
+
+  if (!koper) {
+    alert("Data koper tidak ditemukan.");
+    return;
+  }
+
+  let tarifDenda = 0;
+
+  if (koper.ukuran === "20 inch") {
+    tarifDenda = pengaturan.denda20;
+  } else if (koper.ukuran === "24 inch") {
+    tarifDenda = pengaturan.denda24;
+  } else if (koper.ukuran === "28 inch") {
+    tarifDenda = pengaturan.denda28;
+  } else {
+    tarifDenda = pengaturan.dendaLainnya;
+  }
+
+  if (terlambat > 0 && (!tarifDenda || tarifDenda <= 0)) {
+    alert("Denda untuk ukuran koper ini belum diatur.");
+    return;
+  }
+
+  const denda = terlambat * tarifDenda;
+
+  const konfirmasi = confirm(
+    "Tanggal kembali: " + tanggalKembali +
+    "\nTerlambat: " + terlambat + " hari" +
+    "\nDenda: " + formatRupiah(denda) +
+    "\n\nProses pengembalian koper?"
+  );
+
+  if (!konfirmasi) return;
+
+  t.tanggalKembali = tanggalKembali;
+  t.terlambat = terlambat;
+  t.denda = denda;
+  t.status = "Sudah dikembalikan";
+
+  simpanTransaksi();
+  renderSewa();
+
+  alert("Pengembalian koper berhasil disimpan!");
+}
+
+
+function angkaTanggal(nilai) {
+  const bagian = nilai.split("-").map(Number);
+  return Date.UTC(bagian[0], bagian[1] - 1, bagian[2]) / 86400000;
+}
+
+function formatRupiah(nilai) {
+  return "Rp" + Number(nilai).toLocaleString("id-ID");
+}
+
+
+function renderSewa() {
+  const pilihPelanggan = document.getElementById("pilihPelanggan");
+  const pilihKoper = document.getElementById("pilihKoper");
+
+  const pelangganLama = pilihPelanggan.value;
+  const koperLama = pilihKoper.value;
+
+  pilihPelanggan.innerHTML =
+    '<option value="">Pilih pelanggan</option>' +
+    pelanggan.map(p =>
+      `<option value="${p.id}">${escapeHTML(p.nama)}</option>`
+    ).join("");
+
+  pilihKoper.innerHTML =
+    '<option value="">Pilih koper</option>' +
+    daftar.map(k =>
+      `<option value="${k.id}">${escapeHTML(k.kode)} - ${escapeHTML(k.merek)}</option>`
+    ).join("");
+
+  if (pelanggan.some(p => String(p.id) === pelangganLama)) {
+    pilihPelanggan.value = pelangganLama;
+  }
+
+  if (daftar.some(k => String(k.id) === koperLama)) {
+    pilihKoper.value = koperLama;
+  }
+
+  hitungSewa();
+
+  const tempat = document.getElementById("daftarSewa");
+
+  if (transaksi.length === 0) {
+    tempat.innerHTML =
+      '<div class="card empty">Belum ada transaksi penyewaan.</div>';
+    return;
+  }
+
+  tempat.innerHTML = transaksi.map(t => {
+    const sudahKembali = Boolean(t.tanggalKembali);
+
+    return `
+      <div class="card">
+        <h3>${escapeHTML(t.kode)}</h3>
+        <p>Pelanggan: ${escapeHTML(t.nama)}</p>
+        <p>Koper: ${escapeHTML(t.koper)}</p>
+        <p>Tanggal sewa: ${escapeHTML(t.mulai)} sampai ${escapeHTML(t.selesai)}</p>
+        <p>Durasi: ${t.durasi} hari</p>
+        <p>Total Sewa: ${formatRupiah(t.total)}</p>
+        <p>DP Dibayarkan: ${formatRupiah(t.dp)}</p>
+        <p>Sisa Sewa: ${formatRupiah(t.sisa)}</p>
+
+        <span class="status">${escapeHTML(t.status)}</span>
+
+        ${
+          sudahKembali
+            ? `
+              <p>Tanggal kembali: ${escapeHTML(t.tanggalKembali)}</p>
+              <p>Terlambat: ${t.terlambat || 0} hari</p>
+              <p>Denda: ${formatRupiah(t.denda || 0)}</p>
+              <p><strong>Total Tagihan Akhir: ${
+               formatRupiah(Number(t.sisa || 0) + Number(t.denda || 0))
+               }</strong></p>
+            `
+            : `
+              <label>Tanggal pengembalian aktual</label>
+              <input type="date" id="tanggalKembali-${t.id}">
+
+              <button class="primary"
+                onclick="kembalikanKoper(${t.id})">
+                Kembalikan Koper
+              </button>
+            `
+        }
+      </div>
+    `;
+  }).join("");
+}
+
+
+
+function hitungSewa() {
+  const koperId = document.getElementById("pilihKoper").value;
+  const mulai = document.getElementById("tanggalMulai").value;
+  const selesai = document.getElementById("tanggalSelesai").value;
+
+  const koper = daftar.find(k => String(k.id) === koperId);
+
+  let durasi = 0;
+  let total = 0;
+  let tarifBelumAda = false;
+
+  if (koper && mulai && selesai) {
+    const selisih = angkaTanggal(selesai) - angkaTanggal(mulai);
+
+    if (selisih >= 0) {
+      durasi = selisih + 1;
+
+      const hargaDurasi = koper.tarif?.[durasi] ?? koper.harga;
+
+      if (!hargaDurasi || hargaDurasi <= 0) {
+        tarifBelumAda = true;
+        durasi = 0;
+      } else {
+        total = Number(hargaDurasi);
+      }
+    }
+  }
+
+  document.getElementById("durasiSewa").value =
+    durasi ? durasi + " hari" : "";
+
+  document.getElementById("totalSewa").value =
+    tarifBelumAda
+      ? "Tarif belum tersedia"
+      : formatRupiah(total);
+
+  const dp = Number(document.getElementById("dpSewa").value || 0);
+
+  document.getElementById("sisaSewa").value =
+    tarifBelumAda
+      ? "-"
+      : formatRupiah(Math.max(0, total - dp));
+}
+
+
+document.getElementById("pilihKoper")
+  .addEventListener("change", hitungSewa);
+
+document.getElementById("tanggalMulai")
+  .addEventListener("change", hitungSewa);
+
+document.getElementById("tanggalSelesai")
+  .addEventListener("change", hitungSewa);
+
+document.getElementById("dpSewa")
+  .addEventListener("input", hitungSewa);
+
+document.getElementById("sewaForm")
+.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const pelangganId = document.getElementById("pilihPelanggan").value;
+  const koperId = document.getElementById("pilihKoper").value;
+  const mulai = document.getElementById("tanggalMulai").value;
+  const selesai = document.getElementById("tanggalSelesai").value;
+  const dp = Number(document.getElementById("dpSewa").value || 0);
+
+  const p = pelanggan.find(x => String(x.id) === pelangganId);
+  const k = daftar.find(x => String(x.id) === koperId);
+
+  if (!p || !k) {
+    alert("Pilih pelanggan dan koper terlebih dahulu.");
+    return;
+  }
+
+  if (!mulai || !selesai || angkaTanggal(selesai) < angkaTanggal(mulai)) {
+    alert("Tanggal pengembalian tidak boleh sebelum tanggal pengambilan.");
+    return;
+  }
+
+  
+const durasi = angkaTanggal(selesai) - angkaTanggal(mulai) + 1;
+
+const total = Number(k.tarif?.[durasi] ?? 0);
+
+if (total <= 0 || !Number.isFinite(total)) {
+  alert("Tarif untuk durasi " + durasi + " hari belum tersedia.");
+  return;
+}
+
+
+  if (dp < 0 || dp > total) {
+    alert("DP tidak boleh melebihi total biaya sewa.");
+    return;
+  }
+
+  const awalBaru = angkaTanggal(mulai);
+  const akhirBaru = angkaTanggal(selesai) + 1;
+
+  const bentrok = transaksi.some(t => {
+    if (
+  String(t.koperId) !== String(k.id) ||
+  t.status === "Sudah dikembalikan" ||
+  t.status === "Selesai" ||
+  t.tanggalKembali
+) {
+  return false;
+}
+
+    const awalLama = angkaTanggal(t.mulai);
+    const akhirLama = angkaTanggal(t.selesai) + 1;
+    return awalBaru < akhirLama && akhirBaru > awalLama;
+  });
+
+  if (bentrok) {
+    alert("Koper sudah memiliki jadwal penyewaan pada tanggal tersebut.");
+    return;
+  }
+
+  transaksi.push({
+    id: Date.now(),
+    kode: "TRX-" + Date.now(),
+    pelangganId: p.id,
+    nama: p.nama,
+    koperId: k.id,
+    koper: k.kode + " - " + k.merek,
+    mulai,
+    selesai,
+    durasi,
+    total,
+    dp,
+    sisa: total - dp,
+    status: "Belum dikembalikan"
+  });
+
+  simpanTransaksi();
+  this.reset();
+  hitungSewa();
+  renderSewa();
+
+  alert("Transaksi penyewaan berhasil disimpan!");
+});
+
+renderSewa();
+
+</script>
+
