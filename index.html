@@ -310,6 +310,29 @@ placeholder="Isi jika tersedia">
       <label>Nama Pelanggan</label>
       <input id="namaPelanggan"
         placeholder="Nama lengkap" required>
+      
+<label>Foto Profil Pelanggan</label>
+<input
+  type="file"
+  id="fotoProfil"
+  accept="image/*"
+  onchange="previewFotoProfil(this)"
+>
+
+<img
+  id="previewProfil"
+  style="
+    display:none;
+    width:110px;
+    height:110px;
+    object-fit:cover;
+    border-radius:50%;
+    margin:10px 0;
+    border:2px solid #dbe2ea;
+  "
+  alt="Preview foto pelanggan"
+>
+
 
       <label>Nomor WhatsApp</label>
       <input id="waPelanggan"
@@ -450,6 +473,195 @@ placeholder="Isi jika tersedia">
 </div>
 
 <script>
+  
+// =====================================
+// SE.KO.K - SISTEM PENYIMPANAN FOTO
+// Menggunakan IndexedDB
+// =====================================
+
+const NAMA_DB = "SEKOK_DATABASE";
+const VERSI_DB = 1;
+const STORE_FOTO = "foto";
+
+function bukaDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(NAMA_DB, VERSI_DB);
+
+    request.onupgradeneeded = function(e) {
+      const db = e.target.result;
+
+      if (!db.objectStoreNames.contains(STORE_FOTO)) {
+        db.createObjectStore(STORE_FOTO, {
+          keyPath: "id"
+        });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+// Mengubah foto menjadi ukuran lebih ringan
+async function optimalkanFoto(file) {
+  if (!file || !file.type.startsWith("image/")) {
+    throw new Error("File harus berupa gambar.");
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error("Ukuran foto maksimal 10 MB.");
+  }
+
+  if (!window.createImageBitmap) {
+    return file;
+  }
+
+  const gambar = await createImageBitmap(file);
+
+  const batas = 1600;
+  const skala = Math.min(
+    1,
+    batas / Math.max(gambar.width, gambar.height)
+  );
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = Math.round(gambar.width * skala);
+  canvas.height = Math.round(gambar.height * skala);
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.drawImage(
+    gambar,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  gambar.close();
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error("Gagal memproses foto."));
+    }, "image/jpeg", 0.82);
+  });
+}
+
+// Menyimpan foto
+async function simpanFoto(kategori, pemilikId, file) {
+  const db = await bukaDatabase();
+
+  try {
+    const blob = await optimalkanFoto(file);
+
+    const data = {
+      id: kategori + "-" + pemilikId + "-" +
+        Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      kategori,
+      pemilikId: String(pemilikId),
+      nama: file.name || "foto.jpg",
+      blob,
+      tanggal: new Date().toISOString()
+    };
+
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FOTO, "readwrite");
+
+      tx.objectStore(STORE_FOTO).put(data);
+
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+
+    return data.id;
+
+  } finally {
+    db.close();
+  }
+}
+
+// Mengambil foto
+async function ambilFoto(id) {
+  const db = await bukaDatabase();
+
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FOTO, "readonly");
+      const request = tx.objectStore(STORE_FOTO).get(id);
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+// Mengambil semua foto milik satu transaksi/pelanggan
+async function ambilSemuaFoto(kategori, pemilikId) {
+  const db = await bukaDatabase();
+
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FOTO, "readonly");
+      const request = tx.objectStore(STORE_FOTO).getAll();
+
+      request.onsuccess = () => {
+        resolve(request.result.filter(f =>
+          f.kategori === kategori &&
+          f.pemilikId === String(pemilikId)
+        ));
+      };
+
+      request.onerror = () => reject(request.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+// Menghapus foto
+async function hapusFoto(id) {
+  const db = await bukaDatabase();
+
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FOTO, "readwrite");
+
+      tx.objectStore(STORE_FOTO).delete(id);
+
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+// Download satu foto
+async function downloadFoto(id) {
+  const foto = await ambilFoto(id);
+
+  if (!foto) {
+    alert("Foto tidak ditemukan.");
+    return;
+  }
+
+  const url = URL.createObjectURL(foto.blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = foto.nama || "dokumen-sekok.jpg";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
 let daftar = JSON.parse(
   localStorage.getItem("dataKoper") || "[]"
 );
@@ -670,6 +882,37 @@ function escapeHTML(teks) {
 renderKoper();
 
 // DATA PELANGGAN
+  
+let fileFotoProfil = null;
+
+function previewFotoProfil(input) {
+  const file = input.files[0];
+  const preview = document.getElementById("previewProfil");
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Pilih file gambar.");
+    input.value = "";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Ukuran foto maksimal 10 MB.");
+    input.value = "";
+    return;
+  }
+
+  fileFotoProfil = file;
+
+  const url = URL.createObjectURL(file);
+
+  preview.src = url;
+  preview.style.display = "block";
+
+  preview.onload = () => URL.revokeObjectURL(url);
+}
+
 let pelanggan = JSON.parse(
   localStorage.getItem("dataPelanggan") || "[]"
 );
@@ -687,14 +930,23 @@ function showFormPelanggan() {
 }
 
 function hideFormPelanggan() {
+  
   document.getElementById("formPelanggan")
     .style.display = "none";
 
   document.getElementById("pelangganForm").reset();
+ 
+  fileFotoProfil = null;
+
+const preview = document.getElementById("previewProfil");
+preview.src = "";
+preview.style.display = "none";
+
+document.getElementById("fotoProfil").value = "";
 }
 
 document.getElementById("pelangganForm")
-.addEventListener("submit", function(e) {
+.addEventListener("submit", async function(e) {
   e.preventDefault();
 
   const nama = document.getElementById("namaPelanggan")
@@ -706,12 +958,35 @@ document.getElementById("pelangganForm")
   const alamat = document.getElementById("alamatPelanggan")
     .value.trim();
 
+
+const idPelanggan = Date.now();
+
+let fotoId = null;
+
+try {
+  if (fileFotoProfil) {
+    fotoId = await simpanFoto(
+      "profil",
+      idPelanggan,
+      fileFotoProfil
+    );
+  }
+
   pelanggan.push({
-    id: Date.now(),
+    id: idPelanggan,
     nama,
     wa,
-    alamat
+    alamat,
+    fotoId
   });
+
+  simpanPelanggan();
+
+} catch (error) {
+  alert("Gagal menyimpan foto: " + error.message);
+  return;
+}
+
 
   simpanPelanggan();
   this.reset();
@@ -730,7 +1005,8 @@ function hapusPelanggan(id) {
   renderPelanggan();
 }
 
-function renderPelanggan() {
+
+async function renderPelanggan() {
   const tempat = document.getElementById("daftarPelanggan");
 
   if (pelanggan.length === 0) {
@@ -741,6 +1017,10 @@ function renderPelanggan() {
 
   tempat.innerHTML = pelanggan.map(p => `
     <div class="card">
+      <div id="foto-pelanggan-${p.id}">
+        <p>Memuat foto...</p>
+      </div>
+
       <h3>${escapeHTML(p.nama)}</h3>
       <p>WhatsApp: ${escapeHTML(p.wa)}</p>
       <p>Alamat: ${escapeHTML(p.alamat)}</p>
@@ -751,7 +1031,47 @@ function renderPelanggan() {
       </button>
     </div>
   `).join("");
+
+  for (const p of pelanggan) {
+    const tempatFoto = document.getElementById(
+      "foto-pelanggan-" + p.id
+    );
+
+    if (!tempatFoto) continue;
+
+    if (!p.fotoId) {
+      tempatFoto.innerHTML = "<p>Belum ada foto.</p>";
+      continue;
+    }
+
+    try {
+      const foto = await ambilFoto(p.fotoId);
+
+      if (!foto) {
+        tempatFoto.innerHTML = "<p>Foto tidak ditemukan.</p>";
+        continue;
+      }
+
+      const url = URL.createObjectURL(foto.blob);
+
+      tempatFoto.innerHTML = `
+        <img
+          src="${url}"
+          alt="Foto ${escapeHTML(p.nama)}"
+          style="width:100px;height:100px;object-fit:cover;border-radius:50%;"
+        >
+        <br>
+        <button onclick="downloadFoto('${p.fotoId}')">
+          Download Foto
+        </button>
+      `;
+
+    } catch (error) {
+      tempatFoto.innerHTML = "<p>Gagal memuat foto.</p>";
+    }
+  }
 }
+
 
 renderPelanggan();
 
