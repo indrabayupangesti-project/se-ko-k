@@ -1084,7 +1084,39 @@ function simpanTransaksi() {
   localStorage.setItem("dataSewa", JSON.stringify(transaksi));
 }
 
-function kembalikanKoper(id) {
+// =====================================
+// PERHITUNGAN BUKU KAS PEMBAYARAN
+// =====================================
+
+function totalPembayaran(t) {
+  if (Array.isArray(t.pembayaran)) {
+    return t.pembayaran.reduce(
+      (jumlah, item) => jumlah + Number(item.jumlah || 0),
+      0
+    );
+  }
+
+  // Kompatibilitas transaksi lama
+  return Number(t.dp || 0);
+}
+
+function totalTagihanTransaksi(t) {
+  const totalSewa = Number(t.total || 0);
+  const denda = t.tanggalKembali
+    ? Number(t.denda || 0)
+    : 0;
+
+  return totalSewa + denda;
+}
+
+function hitungSisaTagihan(t) {
+  return Math.max(
+    0,
+    totalTagihanTransaksi(t) - totalPembayaran(t)
+  );
+}
+
+async function kembalikanKoper(id) {
   const t = transaksi.find(x => x.id === id);
 
   if (!t || t.tanggalKembali) {
@@ -1102,7 +1134,70 @@ function kembalikanKoper(id) {
     alert("Pilih tanggal pengembalian terlebih dahulu.");
     return;
   }
+  const pemeriksaan = [
+  {
+    id: "cek-body-" + id,
+    nama: "Body koper"
+  },
+  {
+    id: "cek-roda-" + id,
+    nama: "Roda"
+  },
+  {
+    id: "cek-pengunci-" + id,
+    nama: "Pengunci/Resleting"
+  },
+  {
+    id: "cek-inner-" + id,
+    nama: "Kebersihan inner koper"
+  }
+];
 
+const belumDiperiksa = pemeriksaan.filter(item => {
+  const checkbox = document.getElementById(item.id);
+  return !checkbox || !checkbox.checked;
+});
+
+if (belumDiperiksa.length > 0) {
+  alert(
+    "Periksa dan centang semua kondisi koper terlebih dahulu:\n" +
+    belumDiperiksa.map(item => "- " + item.nama).join("\n")
+  );
+  return;
+}
+const bagianRusak = document.getElementById(
+  "bagianRusak-" + id
+).value;
+
+const deskripsiRusak = document.getElementById(
+  "deskripsiRusak-" + id
+).value.trim();
+
+const fileRusak = document.getElementById(
+  "fotoRusak-" + id
+).files[0];
+
+if (bagianRusak) {
+  if (!deskripsiRusak) {
+    alert("Jelaskan kerusakan koper terlebih dahulu.");
+    return;
+  }
+
+  if (!fileRusak) {
+    alert("Tambahkan foto bukti kerusakan.");
+    return;
+  }
+
+  if (!fileRusak.type.startsWith("image/")) {
+    alert("Bukti kerusakan harus berupa gambar.");
+    return;
+  }
+
+  if (fileRusak.size > 10 * 1024 * 1024) {
+    alert("Ukuran foto maksimal 10 MB.");
+    return;
+  }
+}
   if (angkaTanggal(tanggalKembali) < angkaTanggal(t.mulai)) {
     alert("Tanggal pengembalian tidak boleh sebelum tanggal sewa.");
     return;
@@ -1147,11 +1242,45 @@ function kembalikanKoper(id) {
   );
 
   if (!konfirmasi) return;
+  
+let dataKerusakan = null;
 
-  t.tanggalKembali = tanggalKembali;
-  t.terlambat = terlambat;
-  t.denda = denda;
-  t.status = "Sudah dikembalikan";
+if (bagianRusak) {
+  try {
+    const fotoKerusakanId = await simpanFoto(
+      "kerusakan",
+      id,
+      fileRusak
+    );
+
+    dataKerusakan = {
+      bagian: bagianRusak,
+      deskripsi: deskripsiRusak,
+      fotoId: fotoKerusakanId
+    };
+
+  } catch (error) {
+    alert(
+      "Gagal menyimpan foto kerusakan: " +
+      error.message
+    );
+    return;
+  }
+}
+t.tanggalKembali = tanggalKembali;
+t.terlambat = terlambat;
+t.denda = denda;
+
+t.pemeriksaan = {
+  body: document.getElementById("cek-body-" + id).checked,
+  roda: document.getElementById("cek-roda-" + id).checked,
+  pengunci: document.getElementById("cek-pengunci-" + id).checked,
+  inner: document.getElementById("cek-inner-" + id).checked
+};
+  
+  t.kerusakan = dataKerusakan;
+
+t.status = "Sudah dikembalikan";";
 
   simpanTransaksi();
   renderSewa();
@@ -1159,7 +1288,269 @@ function kembalikanKoper(id) {
   alert("Pengembalian koper berhasil disimpan!");
 }
 
+// =====================================
+// MENAMBAHKAN PEMBAYARAN TRANSAKSI
+// =====================================
 
+function tambahPembayaran(id) {
+  const t = transaksi.find(x => x.id === id);
+
+  if (!t) {
+    alert("Transaksi tidak ditemukan.");
+    return;
+  }
+
+  if (!Array.isArray(t.pembayaran)) {
+    t.pembayaran = [];
+
+    // Memasukkan DP lama satu kali
+    if (Number(t.dp || 0) > 0) {
+      t.pembayaran.push({
+        id: Date.now() + "-DP",
+        jenis: "DP",
+        jumlah: Number(t.dp),
+        tanggal: t.mulai,
+        buktiFotoId: null
+      });
+    }
+  }
+
+  const sisa = hitungSisaTagihan(t);
+
+  if (sisa <= 0) {
+    alert("Tagihan transaksi ini sudah lunas.");
+    return;
+  }
+
+  const jumlahInput = prompt(
+    "Sisa tagihan: " + formatRupiah(sisa) +
+    "\nMasukkan nominal pembayaran:"
+  );
+
+  if (jumlahInput === null) return;
+
+  const jumlah = Number(
+    jumlahInput.replace(/\D/g, "")
+  );
+
+  if (!Number.isFinite(jumlah) || jumlah <= 0) {
+    alert("Nominal pembayaran tidak valid.");
+    return;
+  }
+
+  if (jumlah > sisa) {
+    alert("Pembayaran melebihi sisa tagihan.");
+    return;
+  }
+
+  const jenis = prompt(
+    "Jenis pembayaran:\n1. Cicilan\n2. Pelunasan",
+    jumlah === sisa ? "2" : "1"
+  );
+
+  if (jenis === null) return;
+
+  if (jenis !== "1" && jenis !== "2") {
+    alert("Pilihan tidak valid.");
+    return;
+  }
+
+  if (jenis === "2" && jumlah !== sisa) {
+    alert("Nominal pelunasan harus sama dengan sisa tagihan.");
+    return;
+  }
+
+  t.pembayaran.push({
+    id: Date.now() + "-BAYAR",
+    jenis: jenis === "2" ? "Pelunasan" : "Cicilan",
+    jumlah,
+    tanggal: new Date().toISOString().slice(0, 10),
+    buktiFotoId: null
+  });
+
+  t.sisa = hitungSisaTagihan(t);
+
+  simpanTransaksi();
+  renderSewa();
+
+  alert(
+    "Pembayaran berhasil dicatat!\nSisa tagihan: " +
+    formatRupiah(t.sisa)
+  );
+}
+  
+// =====================================
+// UPLOAD BUKTI TRANSFER PEMBAYARAN
+// =====================================
+
+async function uploadBuktiPembayaran(
+  transaksiId,
+  pembayaranId,
+  input
+) {
+  const file = input.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Pilih file gambar.");
+    input.value = "";
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Ukuran foto maksimal 10 MB.");
+    input.value = "";
+    return;
+  }
+
+  const t = transaksi.find(
+  x => String(x.id) === String(transaksiId)
+);
+
+  if (!t || !Array.isArray(t.pembayaran)) {
+    alert("Data pembayaran tidak ditemukan.");
+    input.value = "";
+    return;
+  }
+
+  const pembayaran = t.pembayaran.find(
+    x => String(x.id) === String(pembayaranId)
+  );
+
+  if (!pembayaran) {
+    alert("Pembayaran tidak ditemukan.");
+    input.value = "";
+    return;
+  }
+
+  try {
+    if (pembayaran.buktiFotoId) {
+      await hapusFoto(pembayaran.buktiFotoId);
+    }
+
+    const fotoId = await simpanFoto(
+      "bukti-pembayaran",
+      transaksiId + "-" + pembayaranId,
+      file
+    );
+
+    pembayaran.buktiFotoId = fotoId;
+
+    simpanTransaksi();
+
+    alert("Bukti transfer berhasil disimpan.");
+
+    renderSewa();
+
+  } catch (error) {
+    alert("Gagal menyimpan bukti: " + error.message);
+  }
+
+  input.value = "";
+}
+  
+ // =====================================
+// MENAMPILKAN PREVIEW BUKTI TRANSFER
+// =====================================
+
+async function renderPreviewBukti(pembayaran) {
+  if (!Array.isArray(pembayaran)) return;
+
+  for (const b of pembayaran) {
+    if (!b.buktiFotoId) continue;
+
+    const tempat = document.getElementById(
+      "preview-bukti-" + b.id
+    );
+
+    if (!tempat) continue;
+
+    try {
+      const foto = await ambilFoto(b.buktiFotoId);
+
+      if (!foto) {
+        tempat.innerHTML = "<p>Foto tidak ditemukan.</p>";
+        continue;
+      }
+
+      const url = URL.createObjectURL(foto.blob);
+
+      tempat.innerHTML = `
+        <img
+          src="${url}"
+          alt="Bukti transfer"
+          style="
+            width:180px;
+            max-width:100%;
+            border-radius:8px;
+            margin:8px 0;
+          "
+        >
+      `;
+    } catch (error) {
+      tempat.innerHTML = "<p>Gagal memuat bukti transfer.</p>";
+    }
+  }
+}
+async function renderPreviewKerusakan(t) {
+  if (!t.kerusakan) {
+    const tempatKosong = document.getElementById(
+      "preview-kerusakan-" + t.id
+    );
+
+    if (tempatKosong) {
+      tempatKosong.innerHTML = "<p>Tidak ada kerusakan.</p>";
+    }
+
+    return;
+  }
+
+  const tempat = document.getElementById(
+    "preview-kerusakan-" + t.id
+  );
+
+  if (!tempat) return;
+
+  tempat.innerHTML = `
+    <h4>Catatan Kerusakan</h4>
+    <p>Bagian: ${escapeHTML(t.kerusakan.bagian)}</p>
+    <p>Deskripsi: ${escapeHTML(t.kerusakan.deskripsi)}</p>
+    <div id="foto-kerusakan-${t.id}">Memuat foto...</div>
+  `;
+
+  try {
+    const foto = await ambilFoto(t.kerusakan.fotoId);
+
+    if (!foto) {
+      document.getElementById(
+        "foto-kerusakan-" + t.id
+      ).innerHTML = "<p>Foto tidak ditemukan.</p>";
+      return;
+    }
+
+    const url = URL.createObjectURL(foto.blob);
+
+    document.getElementById(
+      "foto-kerusakan-" + t.id
+    ).innerHTML = `
+      <img
+        src="${url}"
+        alt="Foto kerusakan koper"
+        style="width:180px;max-width:100%;border-radius:8px;margin:8px 0;"
+      >
+      <br>
+      <button onclick="downloadFoto('${t.kerusakan.fotoId}')">
+        Download Foto Kerusakan
+      </button>
+    `;
+
+  } catch (error) {
+    document.getElementById(
+      "foto-kerusakan-" + t.id
+    ).innerHTML = "<p>Gagal memuat foto.</p>";
+  }
+}
 function angkaTanggal(nilai) {
   const bagian = nilai.split("-").map(Number);
   return Date.UTC(bagian[0], bagian[1] - 1, bagian[2]) / 86400000;
@@ -1209,7 +1600,49 @@ function renderSewa() {
 
   tempat.innerHTML = transaksi.map(t => {
     const sudahKembali = Boolean(t.tanggalKembali);
+    const dibayar = totalPembayaran(t);
+    const sisa = hitungSisaTagihan(t);
+    const denda = Number(t.denda || 0);
+    const totalAkhir = totalTagihanTransaksi(t);
+const sisaAkhir = hitungSisaTagihan(t);
 
+    const riwayat = Array.isArray(t.pembayaran)
+  ? t.pembayaran.map(b => `
+      <div class="payment-item">
+        <p><strong>${escapeHTML(b.jenis)}</strong></p>
+        <p>Nominal: ${formatRupiah(b.jumlah)}</p>
+        <small>Tanggal: ${escapeHTML(b.tanggal || "-")}</small>
+
+        <label>Upload Bukti Transfer</label>
+        <input
+          type="file"
+          accept="image/*"
+          onchange="uploadBuktiPembayaran(
+            ${t.id},
+            '${b.id}',
+            this
+          )"
+        >
+
+        ${
+  b.buktiFotoId
+    ? `<p style="color:green;">
+        Bukti transfer sudah tersimpan.
+      </p>
+
+      <div id="preview-bukti-${b.id}">
+        Memuat bukti transfer...
+      </div>
+
+      <button
+        onclick="downloadFoto('${b.buktiFotoId}')">
+        Download Bukti
+      </button>`
+    : `<p>Belum ada bukti transfer.</p>`
+}
+      </div>
+    `).join("")
+  : `<p>DP lama: ${formatRupiah(t.dp || 0)}</p>`;
     return `
       <div class="card">
         <h3>${escapeHTML(t.kode)}</h3>
@@ -1217,9 +1650,26 @@ function renderSewa() {
         <p>Koper: ${escapeHTML(t.koper)}</p>
         <p>Tanggal sewa: ${escapeHTML(t.mulai)} sampai ${escapeHTML(t.selesai)}</p>
         <p>Durasi: ${t.durasi} hari</p>
-        <p>Total Sewa: ${formatRupiah(t.total)}</p>
-        <p>DP Dibayarkan: ${formatRupiah(t.dp)}</p>
-        <p>Sisa Sewa: ${formatRupiah(t.sisa)}</p>
+
+        <hr>
+
+        <h4>Rincian Pembayaran</h4>
+        <p>Total sewa: ${formatRupiah(t.total)}</p>
+        <p>Total dibayar: ${formatRupiah(dibayar)}</p>
+        <p>Sisa tagihan: ${formatRupiah(sisa)}</p>
+        <h4>Riwayat Pembayaran</h4>
+        ${riwayat || "<p>Belum ada pembayaran.</p>"}
+
+        ${
+          sisa > 0
+            ? `<button class="primary"
+                onclick="tambahPembayaran(${t.id})">
+                Tambah Pembayaran
+              </button>`
+            : `<p><strong>Status pembayaran: LUNAS</strong></p>`
+        }
+
+        <hr>
 
         <span class="status">${escapeHTML(t.status)}</span>
 
@@ -1227,26 +1677,80 @@ function renderSewa() {
           sudahKembali
             ? `
               <p>Tanggal kembali: ${escapeHTML(t.tanggalKembali)}</p>
+
+<div id="preview-kerusakan-${t.id}">
+  Memuat catatan kerusakan...
+</div>
               <p>Terlambat: ${t.terlambat || 0} hari</p>
-              <p>Denda: ${formatRupiah(t.denda || 0)}</p>
-              <p><strong>Total Tagihan Akhir: ${
-               formatRupiah(Number(t.sisa || 0) + Number(t.denda || 0))
-               }</strong></p>
+              <p>Denda: ${formatRupiah(denda)}</p>
+              <p><strong>Total tagihan akhir: ${formatRupiah(totalAkhir)}</strong></p>
+              <p><strong>Sisa tagihan akhir: ${formatRupiah(sisaAkhir)}</strong></p>
             `
             : `
               <label>Tanggal pengembalian aktual</label>
-              <input type="date" id="tanggalKembali-${t.id}">
+<input type="date" id="tanggalKembali-${t.id}">
 
-              <button class="primary"
-                onclick="kembalikanKoper(${t.id})">
-                Kembalikan Koper
-              </button>
+<h4>Pemeriksaan Kondisi Koper</h4>
+
+<label>
+  <input type="checkbox" id="cek-body-${t.id}">
+  Body koper
+</label>
+
+<label>
+  <input type="checkbox" id="cek-roda-${t.id}">
+  Roda
+</label>
+
+<label>
+  <input type="checkbox" id="cek-pengunci-${t.id}">
+  Pengunci/Resleting
+</label>
+
+<label>
+  <input type="checkbox" id="cek-inner-${t.id}">
+  Kebersihan inner koper
+</label>
+
+<h4>Catatan Kerusakan</h4>
+
+<label>Bagian koper yang rusak</label>
+<select id="bagianRusak-${t.id}">
+  <option value="">Tidak ada kerusakan</option>
+  <option value="Body koper">Body koper</option>
+  <option value="Roda">Roda</option>
+  <option value="Pengunci/Resleting">Pengunci/Resleting</option>
+  <option value="Kebersihan inner koper">Kebersihan inner koper</option>
+</select>
+
+<label>Deskripsi kerusakan</label>
+<textarea
+  id="deskripsiRusak-${t.id}"
+  placeholder="Jelaskan kondisi kerusakan..."
+></textarea>
+
+<label>Foto bukti kerusakan</label>
+<input
+  type="file"
+  id="fotoRusak-${t.id}"
+  accept="image/*"
+>
+
+<button class="primary"
+  onclick="kembalikanKoper(${t.id})">
+  Kembalikan Koper
+</button>
             `
         }
       </div>
     `;
   }).join("");
+transaksi.forEach(t => {
+  renderPreviewBukti(t.pembayaran);
+  renderPreviewKerusakan(t);
+});
 }
+
 
 
 
@@ -1379,9 +1883,16 @@ if (total <= 0 || !Number.isFinite(total)) {
     mulai,
     selesai,
     durasi,
-    total,
+        total,
     dp,
     sisa: total - dp,
+    pembayaran: dp > 0 ? [{
+      id: Date.now() + "-DP",
+      jenis: "DP",
+      jumlah: dp,
+      tanggal: new Date().toISOString().slice(0, 10),
+      buktiFotoId: null
+    }] : [],
     status: "Belum dikembalikan"
   });
 
