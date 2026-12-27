@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "se-kok-v1";
+const CACHE_NAME = "se-kok-v2";
 
 const APP_FILES = [
   "./",
