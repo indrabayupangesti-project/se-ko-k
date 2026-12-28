@@ -723,10 +723,6 @@ function simpanPengaturan() {
 }
 
 
-
-
-
-
 function showPage(nama) {
   document.querySelectorAll(".page").forEach(p => {
     p.classList.remove("active");
@@ -763,7 +759,7 @@ if (nama === "pengaturan") {
 }
 
 }
-
+window.showPage = showPage;
 
 function showForm() {
   document.getElementById("formKoper").style.display = "block";
