@@ -6,13 +6,20 @@
 
 <title>SE.KO.K</title>
 <meta name="application-name" content="SE.KO.K">
-<meta name="theme-color" content="#0f2947">
+<meta name="theme-color" content="#0f52ba">
 <meta name="description" content="Aplikasi Sewa Koper Kediri">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 
 <style>
+:root {
+  --brand-dark: #0F3B5C;   /* Ubah ke hex biru paling gelap icon jika perlu */
+  --brand-main: #16527F;   /* Ubah ke hex biru utama icon jika perlu */
+  --brand-light: #2A6F9E;  /* Ubah ke hex biru terang/gradasi icon jika perlu */
+  --brand-soft: #E8F1F8;   /* Background lembut tombol secondary */
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -32,11 +39,11 @@ body.modal-open {
   position: sticky;
   top: 0;
   z-index: 500;
-  background: linear-gradient(135deg, #0f2947 0%, #173b63 55%, #1d5d8f 100%);
+  background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-main) 55%, var(--brand-light) 100%);
   color: white;
   padding: calc(16px + env(safe-area-inset-top)) 18px 16px;
   border-radius: 0 0 24px 24px;
-  box-shadow: 0 6px 20px rgba(15, 41, 71, 0.22);
+  box-shadow: 0 6px 20px rgba(10, 46, 110, 0.25);
   overflow: hidden;
   transition: padding 0.22s ease, border-radius 0.22s ease;
 }
@@ -315,8 +322,8 @@ body.modal-open {
 .alert-tile.merah strong { color: #b91c1c; }
 .alert-tile.kuning { border-left-color: #d97706; background: #fffbeb; }
 .alert-tile.kuning strong { color: #b45309; }
-.alert-tile.biru { border-left-color: #2563eb; background: #eff6ff; }
-.alert-tile.biru strong { color: #1d4ed8; }
+.alert-tile.biru { border-left-color: var(--brand-main); background: #eff6ff; }
+.alert-tile.biru strong { color: var(--brand-main); }
 .alert-tile.ungu { border-left-color: #7c3aed; background: #f5f3ff; }
 .alert-tile.ungu strong { color: #6d28d9; font-size: 15px; }
 
@@ -337,9 +344,9 @@ body.modal-open {
 .clickable { cursor: pointer; }
 .card.clickable { cursor: pointer; }
 .card small { color: #64748b; }
-.card h2 { margin: 8px 0 0; color: #173b63; font-size: 22px; }
+.card h2 { margin: 8px 0 0; color: var(--brand-main); font-size: 22px; }
 .card h3 { margin: 0 0 8px; font-size: 16px; }
-.card h4 { margin: 12px 0 8px; font-size: 14px; color: #173b63; }
+.card h4 { margin: 12px 0 8px; font-size: 14px; color: var(--brand-main); }
 .card p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
 
 .card hr {
@@ -364,14 +371,14 @@ button:disabled {
 
 .primary {
   width: 100%;
-  background: #173b63;
+  background: var(--brand-main);
   color: white;
   font-weight: bold;
 }
 
 .secondary {
-  background: #e8eef5;
-  color: #173b63;
+  background: var(--brand-soft);
+  color: var(--brand-main);
   font-weight: bold;
 }
 
@@ -436,7 +443,7 @@ input[type="checkbox"] {
   width: auto;
   margin: 0;
   transform: scale(1.15);
-  accent-color: #173b63;
+  accent-color: var(--brand-main);
 }
 
 input[readonly] {
@@ -476,9 +483,22 @@ label {
 
 .koper-item {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
+}
+
+.koper-thumb {
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #dbe2ea;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex: 0 0 78px;
 }
 
 .koper-item h3 { margin: 0 0 6px; font-size: 16px; }
@@ -500,7 +520,7 @@ label {
 .status.terlambat { background: #dc2626; color: white; }
 .status.dibatalkan { background: #e2e8f0; color: #334155; }
 .status.blacklist { background: #b91c1c; color: white; }
-.status.info { background: #dbeafe; color: #1e40af; }
+.status.info { background: #dbeafe; color: var(--brand-main); }
 
 .pelanggan-summary {
   margin-top: 8px;
@@ -529,7 +549,7 @@ label {
 .info-banner {
   background: #eff6ff;
   border: 1px solid #bfdbfe;
-  color: #1e40af;
+  color: var(--brand-main);
   border-radius: 9px;
   padding: 9px 12px;
   font-size: 12px;
@@ -591,7 +611,7 @@ label {
 }
 
 .chip.active {
-  background: #173b63;
+  background: var(--brand-main);
   color: white;
 }
 
@@ -623,10 +643,10 @@ label {
 }
 
 .report-tile small { display: block; font-size: 11px; color: #64748b; }
-.report-tile strong { display: block; margin-top: 3px; font-size: 14px; color: #173b63; }
+.report-tile strong { display: block; margin-top: 3px; font-size: 14px; color: var(--brand-main); }
 .report-tile.hijau strong { color: #166534; }
 .report-tile.merah strong { color: #b91c1c; }
-.report-tile.biru strong { color: #1d4ed8; }
+.report-tile.biru strong { color: var(--brand-light); }
 
 .empty {
   text-align: center;
@@ -707,7 +727,7 @@ label {
 }
 
 .bottom button.selected {
-  color: #173b63;
+  color: var(--brand-main);
   font-weight: bold;
 }
 
@@ -751,7 +771,7 @@ label {
 .modal-header h3 {
   margin: 0;
   font-size: 17px;
-  color: #173b63;
+  color: var(--brand-main);
 }
 
 .modal-close {
@@ -911,6 +931,29 @@ label {
           <option value="28 inch">28 inch</option>
           <option value="Lainnya">Lainnya</option>
         </select>
+
+        <label for="fotoKoper">Foto Profil Koper (opsional)</label>
+        <input
+          type="file"
+          id="fotoKoper"
+          accept="image/*"
+          onchange="previewFotoKoper(this)"
+        >
+        <img
+          id="previewFotoKoper"
+          class="thumb-preview"
+          style="display:none;max-width:120px;margin:4px 0 8px;"
+          alt="Preview foto koper"
+        >
+        <button
+          type="button"
+          id="btnHapusFotoKoper"
+          class="danger btn-sm"
+          style="display:none;margin-bottom:12px"
+          onclick="tandaiHapusFotoKoper()"
+        >
+          Hapus Foto Saat Ini
+        </button>
 
         <label style="margin-bottom:6px">Tarif Sewa Berdasarkan Durasi</label>
         <div class="tarif-grid">
@@ -1212,6 +1255,34 @@ label {
   <button type="button" id="nav-pengaturan" data-page="pengaturan">
     <b>⚙️</b>Lainnya
   </button>
+</div>
+
+<!-- ==================== MODAL PREVIEW & EDIT WHATSAPP ==================== -->
+<div id="modalWa" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Preview & Edit Pesan WA</h3>
+      <button type="button" class="modal-close" onclick="tutupModal('modalWa')">&times;</button>
+    </div>
+
+    <div id="infoModalWa" class="modal-summary"></div>
+
+    <label for="mwNomor">Nomor WhatsApp Tujuan</label>
+    <input type="tel" id="mwNomor" inputmode="numeric" placeholder="08xxxxxxxxxx">
+
+    <label for="mwPesan">Isi Pesan (bisa diedit bebas)</label>
+    <textarea id="mwPesan" style="min-height:190px;font-size:13px;line-height:1.45;"></textarea>
+
+    <button type="button" class="wa-btn" style="width:100%;margin-bottom:8px;" onclick="kirimPesanModalWa()">
+      Kirim ke WhatsApp
+    </button>
+    <button type="button" class="secondary" style="width:100%;margin-bottom:8px;" onclick="salinPesanModalWa()">
+      Salin Teks Pesan
+    </button>
+    <button type="button" class="secondary" style="width:100%;" onclick="tutupModal('modalWa')">
+      Tutup
+    </button>
+  </div>
 </div>
 
 <!-- ==================== MODAL PENGEMBALIAN (CHECKLIST) ==================== -->
@@ -1613,8 +1684,8 @@ function previewFotoInput(input, imgId) {
     img.style.display = "none";
     return;
   }
-  if (file.size > 10 * 1024 * 1024) {
-    alert("Ukuran foto maksimal 10 MB.");
+  if (file.size > 15 * 1024 * 1024) {
+    alert("Ukuran foto maksimal 15 MB.");
     input.value = "";
     img.style.display = "none";
     return;
@@ -1649,26 +1720,54 @@ async function optimalkanFoto(file) {
   if (!file || !file.type.startsWith("image/")) {
     throw new Error("File harus berupa gambar.");
   }
-  if (file.size > 10 * 1024 * 1024) {
-    throw new Error("Ukuran foto maksimal 10 MB.");
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("Ukuran foto maksimal 15 MB.");
   }
-  if (!window.createImageBitmap) return file;
 
-  var gambar = await createImageBitmap(file);
-  var batas = 1600;
-  var skala = Math.min(1, batas / Math.max(gambar.width, gambar.height));
-  var canvas = document.createElement("canvas");
-  canvas.width = Math.round(gambar.width * skala);
-  canvas.height = Math.round(gambar.height * skala);
-  var ctx = canvas.getContext("2d");
-  ctx.drawImage(gambar, 0, 0, canvas.width, canvas.height);
-  gambar.close();
+  var batas = 1280;
 
-  return new Promise(function(resolve, reject) {
-    canvas.toBlob(function(blob) {
-      if (blob) resolve(blob);
-      else reject(new Error("Gagal memproses foto."));
-    }, "image/jpeg", 0.82);
+  // Coba metode cepat createImageBitmap
+  if (window.createImageBitmap) {
+    try {
+      var gambar = await createImageBitmap(file);
+      var skala = Math.min(1, batas / Math.max(gambar.width, gambar.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(gambar.width * skala);
+      canvas.height = Math.round(gambar.height * skala);
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(gambar, 0, 0, canvas.width, canvas.height);
+      gambar.close();
+
+      var blob = await new Promise(function(resolve) {
+        canvas.toBlob(resolve, "image/jpeg", 0.8);
+      });
+      if (blob) return blob;
+    } catch (e) {
+      console.warn("createImageBitmap gagal, pakai fallback Image:", e);
+    }
+  }
+
+  // Fallback aman untuk semua browser HP / WebView
+  return new Promise(function(resolve) {
+    var img = new Image();
+    var tempUrl = URL.createObjectURL(file);
+    img.onload = function() {
+      URL.revokeObjectURL(tempUrl);
+      var skala = Math.min(1, batas / Math.max(img.width, img.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * skala);
+      canvas.height = Math.round(img.height * skala);
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(function(blob) {
+        resolve(blob || file);
+      }, "image/jpeg", 0.8);
+    };
+    img.onerror = function() {
+      URL.revokeObjectURL(tempUrl);
+      resolve(file);
+    };
+    img.src = tempUrl;
   });
 }
 
@@ -1790,6 +1889,9 @@ var pengaturan = bacaStorageObjek("pengaturanRental", {
 
 var halamanAktif = "dashboard";
 var editKoperId = null;
+var fileFotoKoper = null;
+var hapusFotoKoperLama = false;
+
 var editPelangganId = null;
 var hapusFotoProfilLama = false;
 var fileFotoProfil = null;
@@ -2091,7 +2193,7 @@ function aksiCepatHeader() {
 }
 
 // =====================================
-// WHATSAPP 1-KLIK (TERMASUK ONGKIR OPSIONAL)
+// WHATSAPP 1-KLIK + MODAL PREVIEW & EDIT
 // =====================================
 
 function normalisasiWA(nomor) {
@@ -2118,10 +2220,46 @@ function bukaWhatsApp(nomor, pesan) {
   window.open(url, "_blank", "noopener");
 }
 
+function bukaModalWa(nomor, pesan, judulInfo) {
+  document.getElementById("mwNomor").value = nomor || "";
+  document.getElementById("mwPesan").value = pesan || "";
+  document.getElementById("infoModalWa").innerHTML =
+    "<p><strong>" + escapeHTML(judulInfo || "Konfirmasi Pesanan") + "</strong></p>" +
+    "<p>Silakan edit teks jika perlu sebelum dikirim.</p>";
+  bukaModal("modalWa");
+}
+
+function kirimPesanModalWa() {
+  var wa = document.getElementById("mwNomor").value.trim();
+  var pesan = document.getElementById("mwPesan").value;
+  if (!wa) {
+    alert("Masukkan nomor WhatsApp tujuan.");
+    return;
+  }
+  bukaWhatsApp(wa, pesan);
+  tutupModal("modalWa");
+}
+
+function salinPesanModalWa() {
+  var teks = document.getElementById("mwPesan").value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(teks).then(function() {
+      alert("Teks pesan berhasil disalin!");
+    }).catch(function() {
+      alert("Gagal menyalin otomatis. Silakan blok dan salin manual.");
+    });
+  } else {
+    var area = document.getElementById("mwPesan");
+    area.select();
+    document.execCommand("copy");
+    alert("Teks pesan berhasil disalin!");
+  }
+}
+
 function bukaWaPelanggan(id) {
   var p = pelanggan.find(function(x) { return String(x.id) === String(id); });
   if (!p) return;
-  bukaWhatsApp(p.wa, "Halo Kak " + p.nama + ", salam dari SE.KO.K (Sewa Koper Kediri).");
+  bukaModalWa(p.wa, "Halo Kak " + p.nama + ", salam dari SE.KO.K (Sewa Koper Kediri).", "Chat " + p.nama);
 }
 
 function kirimWaNota(id, tipe) {
@@ -2209,7 +2347,7 @@ function kirimWaNota(id, tipe) {
       "Terima kasih, ditunggu pemesanan berikutnya! 🙏";
   }
 
-  bukaWhatsApp(wa, pesan);
+  bukaModalWa(wa, pesan, "Nota " + t.kode + " (" + t.nama + ")");
 }
 
 // =====================================
@@ -2426,34 +2564,78 @@ function lompatKeTransaksi(kode) {
 }
 
 // =====================================
-// DATA KOPER (TAMBAH, EDIT, HAPUS, CARI)
+// DATA KOPER (TAMBAH, EDIT, FOTO, HAPUS, CARI)
 // =====================================
+
+function previewFotoKoper(input) {
+  var file = input.files && input.files[0];
+  var preview = document.getElementById("previewFotoKoper");
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Pilih file gambar.");
+    input.value = "";
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    alert("Ukuran foto maksimal 15 MB.");
+    input.value = "";
+    return;
+  }
+  fileFotoKoper = file;
+  hapusFotoKoperLama = false;
+  preview.src = buatUrlAman("form-koper-preview", file);
+  preview.style.display = "block";
+  document.getElementById("btnHapusFotoKoper").style.display = "inline-block";
+}
+
+function tandaiHapusFotoKoper() {
+  fileFotoKoper = null;
+  hapusFotoKoperLama = true;
+  document.getElementById("fotoKoper").value = "";
+  document.getElementById("previewFotoKoper").src = "";
+  document.getElementById("previewFotoKoper").style.display = "none";
+  document.getElementById("btnHapusFotoKoper").style.display = "none";
+}
 
 function showForm() {
   editKoperId = null;
+  fileFotoKoper = null;
+  hapusFotoKoperLama = false;
   document.getElementById("judulFormKoper").textContent = "Data Koper Baru";
   document.getElementById("btnSimpanKoper").textContent = "Simpan Koper";
   document.getElementById("koperForm").reset();
+  document.getElementById("previewFotoKoper").style.display = "none";
+  document.getElementById("previewFotoKoper").src = "";
+  document.getElementById("btnHapusFotoKoper").style.display = "none";
   document.getElementById("formKoper").style.display = "block";
 }
 
 function hideForm() {
   editKoperId = null;
+  fileFotoKoper = null;
+  hapusFotoKoperLama = false;
   document.getElementById("formKoper").style.display = "none";
   document.getElementById("koperForm").reset();
+  document.getElementById("previewFotoKoper").src = "";
+  document.getElementById("previewFotoKoper").style.display = "none";
+  document.getElementById("btnHapusFotoKoper").style.display = "none";
   document.getElementById("judulFormKoper").textContent = "Data Koper Baru";
   document.getElementById("btnSimpanKoper").textContent = "Simpan Koper";
 }
 
-function editKoper(id) {
+async function editKoper(id) {
   var k = daftar.find(function(x) { return String(x.id) === String(id); });
   if (!k) return;
   editKoperId = k.id;
+  fileFotoKoper = null;
+  hapusFotoKoperLama = false;
+
   document.getElementById("judulFormKoper").textContent = "Edit Data Koper";
   document.getElementById("btnSimpanKoper").textContent = "Simpan Perubahan";
   document.getElementById("kode").value = k.kode || "";
   document.getElementById("merek").value = k.merek || "";
   document.getElementById("ukuran").value = k.ukuran || "";
+  document.getElementById("fotoKoper").value = "";
   document.getElementById("tarif1").value = ambilTarif(k, 1) || "";
   document.getElementById("tarif2").value = tarifTersimpan(k, 2) || "";
   document.getElementById("tarif3").value = tarifTersimpan(k, 3) || "";
@@ -2462,11 +2644,28 @@ function editKoper(id) {
   document.getElementById("tarif6").value = tarifTersimpan(k, 6) || "";
   document.getElementById("tarif7").value = tarifTersimpan(k, 7) || "";
   document.getElementById("tarifLebih").value = Number(k.tarifLebih || 0) || "";
+
+  var preview = document.getElementById("previewFotoKoper");
+  var btnHapus = document.getElementById("btnHapusFotoKoper");
+  preview.style.display = "none";
+  btnHapus.style.display = "none";
+
   document.getElementById("formKoper").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (k.fotoId) {
+    try {
+      var foto = await ambilFoto(k.fotoId);
+      if (foto && String(editKoperId) === String(k.id) && !fileFotoKoper && !hapusFotoKoperLama) {
+        preview.src = buatUrlAman("form-koper-preview", foto.blob);
+        preview.style.display = "block";
+        btnHapus.style.display = "inline-block";
+      }
+    } catch (e) {}
+  }
 }
 
-document.getElementById("koperForm").addEventListener("submit", function(e) {
+document.getElementById("koperForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
   var kode = document.getElementById("kode").value.trim();
@@ -2510,41 +2709,68 @@ document.getElementById("koperForm").addEventListener("submit", function(e) {
     return;
   }
 
-  if (editKoperId !== null) {
-    var target = daftar.find(function(k) { return String(k.id) === String(editKoperId); });
-    if (target) {
-      target.kode = kode;
-      target.merek = merek;
-      target.ukuran = ukuran;
-      target.tarif = tarif;
-      target.tarifLebih = tarifLebih;
-      simpanData();
-      hideForm();
-      renderKoper();
-      renderSewa();
-      updateDashboard();
-      alert("Perubahan koper berhasil disimpan!");
-      return;
+  var btn = document.getElementById("btnSimpanKoper");
+  btn.disabled = true;
+
+  try {
+    if (editKoperId !== null) {
+      var target = daftar.find(function(k) { return String(k.id) === String(editKoperId); });
+      if (target) {
+        if (hapusFotoKoperLama && target.fotoId) {
+          try { await hapusFoto(target.fotoId); } catch (err) {}
+          target.fotoId = null;
+        }
+        if (fileFotoKoper) {
+          var fotoBaruId = await simpanFoto("koper", target.id, fileFotoKoper);
+          if (target.fotoId) {
+            try { await hapusFoto(target.fotoId); } catch (err) {}
+          }
+          target.fotoId = fotoBaruId;
+        }
+        target.kode = kode;
+        target.merek = merek;
+        target.ukuran = ukuran;
+        target.tarif = tarif;
+        target.tarifLebih = tarifLebih;
+        simpanData();
+        hideForm();
+        renderKoper();
+        renderSewa();
+        updateDashboard();
+        alert("Perubahan koper berhasil disimpan!");
+        return;
+      }
     }
+
+    var idKoper = Date.now();
+    var fotoId = null;
+    if (fileFotoKoper) {
+      fotoId = await simpanFoto("koper", idKoper, fileFotoKoper);
+    }
+
+    daftar.push({
+      id: idKoper,
+      kode: kode,
+      merek: merek,
+      ukuran: ukuran,
+      tarif: tarif,
+      tarifLebih: tarifLebih,
+      fotoId: fotoId
+    });
+
+    simpanData();
+    hideForm();
+    renderKoper();
+    updateDashboard();
+    alert("Data koper berhasil disimpan!");
+  } catch (error) {
+    alert("Gagal menyimpan koper/foto: " + error.message);
+  } finally {
+    btn.disabled = false;
   }
-
-  daftar.push({
-    id: Date.now(),
-    kode: kode,
-    merek: merek,
-    ukuran: ukuran,
-    tarif: tarif,
-    tarifLebih: tarifLebih
-  });
-
-  simpanData();
-  hideForm();
-  renderKoper();
-  updateDashboard();
-  alert("Data koper berhasil disimpan!");
 });
 
-function hapusKoper(id) {
+async function hapusKoper(id) {
   var dipakai = transaksi.some(function(t) {
     return String(t.koperId) === String(id) && isTransaksiAktif(t);
   });
@@ -2553,13 +2779,20 @@ function hapusKoper(id) {
     return;
   }
   if (!confirm("Yakin ingin menghapus data koper ini?")) return;
+
+  var target = daftar.find(function(k) { return String(k.id) === String(id); });
+  if (target && target.fotoId) {
+    try { await hapusFoto(target.fotoId); } catch (err) {}
+  }
+
   daftar = daftar.filter(function(k) { return String(k.id) !== String(id); });
   simpanData();
   renderKoper();
   updateDashboard();
 }
 
-function renderKoper() {
+async function renderKoper() {
+  revokeUrlPrefix("koper-");
   var elTotal = document.getElementById("totalKoper");
   if (elTotal) elTotal.textContent = daftar.length;
 
@@ -2586,7 +2819,8 @@ function renderKoper() {
     return (
       '<div class="card">' +
         '<div class="koper-item">' +
-          '<div>' +
+          '<div id="foto-koper-' + escapeHTML(k.id) + '" class="koper-thumb">🧳</div>' +
+          '<div style="flex:1;min-width:0;">' +
             '<h3>' + escapeHTML(k.kode) + '</h3>' +
             '<p><strong>' + escapeHTML(k.merek) + ' • ' + escapeHTML(k.ukuran) + '</strong></p>' +
             '<p>1 hr: ' + formatRupiah(ambilTarif(k, 1)) + ' | 2 hr: ' + formatRupiah(tarifTersimpan(k, 2)) + ' | 3 hr: ' + formatRupiah(tarifTersimpan(k, 3)) + '</p>' +
@@ -2603,6 +2837,19 @@ function renderKoper() {
       '</div>'
     );
   }).join("");
+
+  for (var i = 0; i < hasil.length; i++) {
+    var k = hasil[i];
+    if (!k.fotoId) continue;
+    var tempatFoto = document.getElementById("foto-koper-" + k.id);
+    if (!tempatFoto) continue;
+    try {
+      var foto = await ambilFoto(k.fotoId);
+      if (!foto) continue;
+      var url = buatUrlAman("koper-" + k.id, foto.blob);
+      tempatFoto.innerHTML = '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover;border-radius:11px;display:block;" alt="Foto ' + escapeHTML(k.kode) + '">';
+    } catch (error) {}
+  }
 }
 
 document.getElementById("cariKoper").addEventListener("input", renderKoper);
@@ -2625,8 +2872,8 @@ function previewFotoProfil(input) {
     input.value = "";
     return;
   }
-  if (file.size > 10 * 1024 * 1024) {
-    alert("Ukuran foto maksimal 10 MB.");
+  if (file.size > 15 * 1024 * 1024) {
+    alert("Ukuran foto maksimal 15 MB.");
     input.value = "";
     return;
   }
@@ -2848,6 +3095,8 @@ async function renderPelanggan() {
     if (!kata) return true;
     var gabung = (p.nama + " " + p.wa + " " + p.alamat + " " + (p.alasanBlacklist || "")).toLowerCase();
     return gabung.indexOf(kata) !== -1;
+  }).sort(function(a, b) {
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
   });
 
   if (hasil.length === 0) {
@@ -3320,7 +3569,9 @@ document.getElementById("sewaForm").addEventListener("submit", async function(e)
     renderKoper();
     renderPelanggan();
     updateDashboard();
-    alert("Transaksi penyewaan berhasil disimpan!");
+
+    // Otomatis tampilkan modal preview & edit pesan WA setelah input sewa
+    kirimWaNota(idTrx, "sewa");
   } catch (error) {
     alert("Gagal menyimpan transaksi: " + error.message);
   } finally {
@@ -3962,8 +4213,8 @@ async function uploadFotoTransaksi(transaksiId, tipe, subId, input) {
     input.value = "";
     return;
   }
-  if (file.size > 10 * 1024 * 1024) {
-    alert("Ukuran foto maksimal 10 MB.");
+  if (file.size > 15 * 1024 * 1024) {
+    alert("Ukuran foto maksimal 15 MB.");
     input.value = "";
     return;
   }
@@ -3978,7 +4229,6 @@ async function uploadFotoTransaksi(transaksiId, tipe, subId, input) {
     if (tipe === "bukti-pembayaran") {
       if (isTransaksiDibatalkan(t)) {
         alert("Transaksi sudah dibatalkan.");
-        input.value = "";
         return;
       }
       var bayar = (t.pembayaran || []).find(function(b) { return String(b.id) === String(subId); });
@@ -3998,8 +4248,9 @@ async function uploadFotoTransaksi(transaksiId, tipe, subId, input) {
     alert("Foto berhasil disimpan.");
   } catch (error) {
     alert("Gagal menyimpan foto: " + error.message);
+  } finally {
+    input.value = "";
   }
-  input.value = "";
 }
 
 async function hapusTransaksi(id) {
@@ -4482,7 +4733,7 @@ async function exportBackupJSON() {
   try {
     var payload = {
       app: "SE.KO.K",
-      version: 3,
+      version: 4,
       exportedAt: new Date().toISOString(),
       dataKoper: daftar,
       dataPelanggan: pelanggan,
